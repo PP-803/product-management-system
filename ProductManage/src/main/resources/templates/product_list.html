@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>产品管理</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-header {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-logo {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 8px;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar-user {
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            color: white;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+        
+        .page-header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 搜索表单 */
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .form-input,
+        .form-select {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .price-range {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .price-range input {
+            flex: 1;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid;
+        }
+        
+        .btn-outline-info {
+            border-color: #06b6d4;
+            color: #06b6d4;
+        }
+        
+        .btn-outline-info:hover {
+            background: #06b6d4;
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .btn-outline-primary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-outline-danger {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .btn-outline-danger:hover {
+            background: #ef4444;
+            color: white;
+        }
+        
+        /* 批量操作 */
+        .batch-actions {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .batch-actions.show {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* 表格 */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #334155;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 16px;
+            border-top: 1px solid #e2e8f0;
+            color: #475569;
+            font-size: 14px;
+        }
+        
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        /* 分页 */
+        .pagination-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #f1f5f9;
+        }
+        
+        .pagination-text {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .pagination-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span>📦</span>
+                <span>产品管理</span>
+            </div>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a th:href="@{/products/list}" class="active">
+                    <span>📋</span>
+                    <span>产品列表</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-user">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <div class="user-name" sec:authorize="isAuthenticated()">
+                        <span sec:authentication="name"></span>
+                    </div>
+                    <div class="user-name" sec:authorize="!isAuthenticated()">未登录</div>
+                    <div class="user-role">
+                        <span sec:authorize="hasRole('ADMIN')">管理员</span>
+                        <span sec:authorize="!hasRole('ADMIN')">普通用户</span>
+                    </div>
+                </div>
+            </div>
+            <a th:href="@{/logout}" class="logout-btn" sec:authorize="isAuthenticated()">退出登录</a>
+            <a th:href="@{/login}" class="logout-btn" sec:authorize="!isAuthenticated()">去登录</a>
+        </div>
+    </aside>
+    
+    <!-- 主内容 -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">产品管理</h1>
+            <p class="page-subtitle">查看和管理所有产品信息</p>
+        </div>
+        
+        <div class="content-card">
+            <!-- 搜索表单 -->
+            <form th:action="@{/products/list}" method="get" id="searchForm">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label class="form-label">产品名称</label>
+                        <input type="text" name="name" th:value="${name}" class="form-input" placeholder="支持模糊查询">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">价格区间</label>
+                        <div class="price-range">
+                            <input type="number" step="0.01" name="minPrice" th:value="${minPrice}" class="form-input" placeholder="最低价">
+                            <span>-</span>
+                            <input type="number" step="0.01" name="maxPrice" th:value="${maxPrice}" class="form-input" placeholder="最高价">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">销售状态</label>
+                        <select name="status" class="form-select">
+                            <option value="">全部状态</option>
+                            <option value="1" th:selected="${status == 1}">在售</option>
+                            <option value="0" th:selected="${status == 0}">下架</option>
+                        </select>
+                    </div>
+                    <div class="form-group btn-group">
+                        <button type="submit" class="btn btn-primary">🔍 查询</button>
+                        <a th:href="@{/products/list}" class="btn btn-secondary">🔄 重置</a>
+                        <a th:href="@{/products/add}" class="btn btn-success" sec:authorize="hasRole('ADMIN')">➕ 新增</a>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- 批量操作 -->
+            <div class="batch-actions" id="batchActions" sec:authorize="hasRole('ADMIN')">
+                <button type="button" class="btn btn-danger btn-sm" onclick="batchDelete()">
+                    🗑️ 批量删除
+                </button>
+                <span style="color: #92400e; font-size: 14px;">已选择 <strong id="selectedCount">0</strong> 项</span>
+            </div>
+            
+            <!-- 产品表格 -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;" sec:authorize="hasRole('ADMIN')">
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" style="cursor: pointer;">
+                            </th>
+                            <th style="width: 80px;">编号</th>
+                            <th>产品名称</th>
+                            <th style="width: 120px;">价格</th>
+                            <th style="width: 100px;">库存</th>
+                            <th style="width: 100px;">状态</th>
+                            <th style="width: 220px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${page.records}">
+                            <td sec:authorize="hasRole('ADMIN')">
+                                <input type="checkbox" class="product-checkbox" th:value="${p.id}" onchange="updateBatchActions()" style="cursor: pointer;">
+                            </td>
+                            <td th:text="${p.id}"></td>
+                            <td>
+                                <a th:href="@{'/products/detail/' + ${p.id}}" 
+                                   style="color: #667eea; text-decoration: none; font-weight: 500;" 
+                                   th:text="${p.name}"></a>
+                            </td>
+                            <td style="font-weight: 600; color: #059669;">
+                                ¥<span th:text="${#numbers.formatDecimal(p.price, 1, 2)}"></span>
+                            </td>
+                            <td>
+                                <span th:text="${p.stock}" 
+                                      th:style="${p.stock < 10} ? 'color: #dc2626; font-weight: 600;' : 'color: #059669;'"></span>
+                                <span th:if="${p.stock < 10}" class="badge badge-warning">库存不足</span>
+                            </td>
+                            <td>
+                                <span th:if="${p.status == 1}" class="badge badge-success">在售</span>
+                                <span th:if="${p.status == 0}" class="badge badge-secondary">下架</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <a th:href="@{'/products/detail/' + ${p.id}}" class="btn btn-outline-info btn-sm">详情</a>
+                                    <span sec:authorize="hasRole('ADMIN')">
+                                        <a th:href="@{'/products/edit/' + ${p.id}}" class="btn btn-outline-primary btn-sm">编辑</a>
+                                        <a th:href="@{'/products/delete/' + ${p.id}}" 
+                                           class="btn btn-outline-danger btn-sm"
+                                           onclick="return confirm('确认删除该产品？');">删除</a>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${page.records.size() == 0}">
+                            <td colspan="7" class="text-center" style="padding: 40px; color: #94a3b8;" sec:authorize="hasRole('ADMIN')">
+                                暂无数据
+                            </td>
+                            <td colspan="6" class="text-center" style="padding: 40px; color: #94a3b8;" sec:authorize="!hasRole('ADMIN')">
+                                暂无数据
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            <div class="pagination-info">
+                <div class="pagination-text">
+                    当前第 <strong th:text="${page.current}"></strong> 页，共 <strong th:text="${page.pages}"></strong> 页，
+                    总计 <strong th:text="${page.total}"></strong> 条记录
+                </div>
+                <div class="pagination-buttons">
+                    <a class="btn btn-secondary btn-sm"
+                       th:if="${page.current > 1}"
+                       th:href="@{/products/list(pageNum=${page.current-1}, name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${status})}">
+                        ← 上一页
+                    </a>
+                    <a class="btn btn-secondary btn-sm"
+                       th:if="${page.current < page.pages}"
+                       th:href="@{/products/list(pageNum=${page.current+1}, name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${status})}">
+                        下一页 →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.product-checkbox');
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            updateBatchActions();
+        }
+        
+        function updateBatchActions() {
+            const checkboxes = document.querySelectorAll('.product-checkbox:checked');
+            const batchActions = document.getElementById('batchActions');
+            const selectedCount = document.getElementById('selectedCount');
+            
+            if (checkboxes.length > 0) {
+                batchActions.classList.add('show');
+                selectedCount.textContent = checkboxes.length;
+            } else {
+                batchActions.classList.remove('show');
+            }
+            
+            const allCheckboxes = document.querySelectorAll('.product-checkbox');
+            const selectAll = document.getElementById('selectAll');
+            if (allCheckboxes.length > 0) {
+                selectAll.checked = checkboxes.length === allCheckboxes.length;
+            }
+        }
+        
+        function batchDelete() {
+            const checkboxes = document.querySelectorAll('.product-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('请至少选择一个产品');
+                return;
+            }
+            
+            if (!confirm('确认删除选中的 ' + checkboxes.length + ' 个产品吗？')) {
+                return;
+            }
+            
+            const ids = Array.from(checkboxes).map(cb => cb.value);
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/products/delete/batch';
+            
+            ids.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ids';
+                input.value = id;
+                form.appendChild(input);
+            });
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+    </script>
+</body>
+</html>

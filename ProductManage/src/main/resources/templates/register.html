@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #06b6d4 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bg-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+        
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            background: white;
+            top: -150px;
+            right: -150px;
+            animation: float 15s ease-in-out infinite;
+        }
+        
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: white;
+            bottom: -100px;
+            left: -100px;
+            animation: float 20s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+        
+        .register-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+        }
+        
+        .register-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 50px 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .register-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .register-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #0f766e 0%, #06b6d4 100%);
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.4);
+        }
+        
+        .register-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .register-subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .alert-custom {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #14b8a6;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.1);
+        }
+        
+        .btn-register {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #0f766e 0%, #06b6d4 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);
+            margin-top: 10px;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(20, 184, 166, 0.6);
+        }
+        
+        .btn-register:active {
+            transform: translateY(0);
+        }
+        
+        .links-section {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+        }
+        
+        .links-section a {
+            color: #14b8a6;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .links-section a:hover {
+            color: #0f766e;
+        }
+        
+        .hint-text {
+            margin-top: 20px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+    
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="register-icon">✨</div>
+                <h2 class="register-title">创建新账户</h2>
+                <p class="register-subtitle">填写信息完成注册</p>
+            </div>
+            
+            <div th:if="${error}" class="alert-custom">
+                ✗ <span th:text="${error}"></span>
+            </div>
+            
+            <form id="registerForm" th:action="@{/doRegister}" method="post" onsubmit="return validateForm();">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" name="username" id="username" class="form-input" placeholder="3-20位字母或数字" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">邮箱地址</label>
+                    <input type="email" name="email" id="email" class="form-input" placeholder="请输入有效邮箱" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" id="password" class="form-input" placeholder="至少6位字符" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">确认密码</label>
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="再次输入密码" required>
+                </div>
+                
+                <input type="hidden" name="rawPassword" id="rawPassword">
+                
+                <button type="submit" class="btn-register">注册账户</button>
+            </form>
+            
+            <div class="links-section">
+                <a th:href="@{/login}">已有账号？返回登录</a>
+                <span style="margin: 0 8px; color: #cbd5e1;">|</span>
+                <a th:href="@{/}">返回首页</a>
+            </div>
+            
+            <div class="hint-text">
+                💡 注册数据将保存到系统数据库
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function validateForm() {
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            
+            if (!username || !email || !password || !confirmPassword) {
+                alert("所有字段均为必填项");
+                return false;
+            }
+            if (username.length < 3 || username.length > 20) {
+                alert("用户名长度应为3-20个字符");
+                return false;
+            }
+            if (password.length < 6) {
+                alert("密码长度至少6位");
+                return false;
+            }
+            if (password !== confirmPassword) {
+                alert("两次输入的密码不一致");
+                return false;
+            }
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                alert("邮箱格式不正确");
+                return false;
+            }
+            document.getElementById("rawPassword").value = password;
+            return true;
+        }
+    </script>
+</body>
+</html>
